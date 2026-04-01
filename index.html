@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TIC TAC TOE DAILY ROUTINE • English Quiz</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f4f1ea;
+            --bg-texture: radial-gradient(circle at center, #f9f7f2 0%, #e6e2d6 100%);
+            --marble-line: #dcd9d0;
+            --primary-gold: #c5a059;
+            --primary-gold-shadow: #8a6e36;
+            --text-color: #2c2c2c;
+            --cell-bg: #fffdf9;
+            --cell-border: #d4cfc4;
+            --accent-red: #8a1c1c;
+            --shadow-soft: 0 4px 6px rgba(0,0,0,0.1);
+            --shadow-deep: 0 10px 15px rgba(0,0,0,0.15);
+            --overlay-bg: rgba(244, 241, 234, 0.95);
+            --quiz-correct: #27ae60;
+            --quiz-wrong: #c0392b;
+        }
+
+        [data-theme="night"] {
+            --bg-color: #1a1a1d;
+            --bg-texture: radial-gradient(circle at center, #2a2a2e 0%, #111113 100%);
+            --marble-line: #333336;
+            --primary-gold: #d4af37;
+            --primary-gold-shadow: #8a7018;
+            --text-color: #e0e0e0;
+            --cell-bg: #252529;
+            --cell-border: #3d3d42;
+            --accent-red: #c0392b;
+            --shadow-soft: 0 4px 6px rgba(0,0,0,0.4);
+            --shadow-deep: 0 10px 20px rgba(0,0,0,0.6);
+            --overlay-bg: rgba(26, 26, 29, 0.95);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Lato', sans-serif;
+            background-color: var(--bg-color);
+            background-image: var(--bg-texture);
+            color: var(--text-color);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: background 0.5s ease;
+        }
+
+        header {
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            z-index: 10;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-weight: 900;
+            font-size: 1.2rem;
+            color: var(--primary-gold);
+            text-shadow: 1px 1px 0px var(--primary-gold-shadow);
+            margin: 0;
+            letter-spacing: 1px;
+            text-align: center;
+            flex-grow: 1;
+            line-height: 1.4;
+        }
+
+        .emoji-icon {
+            display: inline-block;
+            font-size: 1.5rem;
+            vertical-align: middle;
+            margin: 0 4px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+
+        .btn-group { display: flex; gap: 0.5rem; }
+
+        button {
+            background: transparent;
+            border: 1px solid var(--primary-gold);
+            color: var(--text-color);
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            padding: 0.4rem 0.8rem;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+            font-size: 0.8rem;
+        }
+
+        button:hover {
+            background: var(--primary-gold);
+            color: var(--bg-color);
+            box-shadow: var(--shadow-soft);
+        }
+
+        button:active { transform: translateY(1px); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .scoreboard {
+            display: flex;
+            gap: 1.5rem;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 1rem;
+            background: rgba(0,0,0,0.05);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            border: 1px solid var(--marble-line);
+        }
+
+        .score-item span { color: var(--primary-gold); }
+
+        #victory-banner {
+            height: 0;
+            overflow: hidden;
+            transition: height 0.3s ease;
+            width: 100%;
+            text-align: center;
+        }
+        #victory-banner.visible { height: 2.5rem; margin-bottom: 0.5rem; }
+        .banner-text {
+            background: var(--accent-red);
+            color: #fff;
+            padding: 0.2rem 1rem;
+            border-radius: 4px;
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            display: inline-block;
+            box-shadow: var(--shadow-soft);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        main {
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            padding: 1rem;
+        }
+
+        .board-container {
+            width: 85vmin;
+            height: 85vmin;
+            max-width: 500px;
+            max-height: 500px;
+            background: var(--cell-bg);
+            border: 4px solid var(--primary-gold);
+            border-radius: 8px;
+            box-shadow: var(--shadow-deep);
+            padding: 1vmin;
+            position: relative;
+        }
+        
+        .board-container::before, .board-container::after {
+            content: "DAILY";
+            position: absolute;
+            font-family: 'Cinzel', serif;
+            font-size: 2vmin;
+            color: var(--primary-gold);
+            font-weight: 900;
+            opacity: 0.5;
+        }
+        .board-container::before { top: -1.5rem; left: 0; }
+        .board-container::after { bottom: -1.5rem; right: 0; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 0.5vmin;
+            width: 100%;
+            height: 100%;
+        }
+
+        .cell {
+            background: var(--cell-bg);
+            border: 1px solid var(--cell-border);
+            border-radius: 4px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 10vmin;
+            cursor: pointer;
+            position: relative;
+            transition: background 0.2s;
+        }
+
+        .cell:hover:not(.taken) { background: rgba(197, 160, 89, 0.1); }
+        .cell.taken { cursor: default; }
+        .cell.locked { opacity: 0.6; cursor: wait; }
+
+        .glyph {
+            width: 60%;
+            height: 60%;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            filter: drop-shadow(2px 2px 0px rgba(0,0,0,0.2));
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        @keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
+
+        .win-highlight {
+            background-color: rgba(197, 160, 89, 0.3) !important;
+            border-color: var(--primary-gold);
+        }
+
+        footer {
+            padding: 1rem;
+            text-align: center;
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            min-height: 2rem;
+            color: var(--primary-gold);
+        }
+
+        /* --- Dialogs --- */
+        dialog {
+            margin: auto;
+            background: var(--bg-color);
+            color: var(--text-color);
+            border: 2px solid var(--primary-gold);
+            border-radius: 8px;
+            padding: 1.5rem;
+            max-width: 450px;
+            width: 95%;
+            box-shadow: var(--shadow-deep);
+            z-index: 100;
+        }
+        
+        dialog::backdrop {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(2px);
+        }
+
+        dialog h2 {
+            font-family: 'Cinzel', serif;
+            color: var(--primary-gold);
+            margin: 0 0 1rem 0;
+            text-align: center;
+            border-bottom: 1px solid var(--marble-line);
+            padding-bottom: 0.5rem;
+            font-size: 1.3rem;
+        }
+
+        /* Quiz Dialog */
+        #quiz-dialog .question {
+            font-size: 1.1rem;
+            margin: 1rem 0;
+            font-weight: 600;
+            text-align: center;
+            min-height: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 0.8rem;
+            margin: 1rem 0;
+        }
+
+        .option-btn {
+            width: 100%;
+            padding: 0.8rem;
+            background: var(--cell-bg);
+            border: 2px solid var(--primary-gold);
+            border-radius: 6px;
+            font-family: 'Lato', sans-serif;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: var(--primary-gold);
+            color: var(--bg-color);
+        }
+
+        .option-btn.correct {
+            background: var(--quiz-correct);
+            color: white;
+            border-color: var(--quiz-correct);
+        }
+
+        .option-btn.wrong {
+            background: var(--quiz-wrong);
+            color: white;
+            border-color: var(--quiz-wrong);
+        }
+
+        .option-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+
+        .feedback {
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+            min-height: 2rem;
+            margin: 0.5rem 0;
+            padding: 0.3rem;
+            border-radius: 4px;
+        }
+        .feedback.correct { color: var(--quiz-correct); }
+        .feedback.wrong { color: var(--quiz-wrong); }
+
+        /* Settings Dialog */
+        .form-group { margin-bottom: 1rem; }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.3rem;
+            font-weight: bold;
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+        }
+        select {
+            width: 100%;
+            padding: 0.5rem;
+            background: var(--cell-bg);
+            border: 1px solid var(--primary-gold);
+            color: var(--text-color);
+            font-family: 'Lato', sans-serif;
+            border-radius: 4px;
+        }
+        .radio-group { display: flex; gap: 1rem; flex-wrap: wrap; }
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-weight: normal;
+            font-family: 'Lato', sans-serif;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .dialog-actions {
+            display: flex;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+        .btn-primary {
+            background: var(--primary-gold);
+            color: var(--bg-color);
+            border: none;
+            padding: 0.6rem 2rem;
+            font-size: 1rem;
+        }
+
+        /* Canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* Accessibility */
+        .sr-only {
+            position: absolute;
+            width: 1px; height: 1px;
+            padding: 0; margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            h1 { font-size: 1rem; }
+            .scoreboard { font-size: 0.9rem; gap: 1rem; }
+            button { padding: 0.3rem 0.6rem; font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="confetti-canvas"></canvas>
+
+    <header>
+        <div class="top-bar">
+            <button id="btn-new-round" aria-label="Новый раунд">New Round</button>
+            <h1>
+                <span class="emoji-icon">⏰</span>
+                TIC TAC TOE<br>DAILY ROUTINE
+                <span class="emoji-icon">📅</span>
+            </h1>
+            <button id="btn-customize" aria-label="Настройки">Customize</button>
+        </div>
+        <div class="scoreboard" aria-label="Счёт">
+            <div class="score-item" id="score-x">X: <span>0</span></div>
+            <div class="score-item" id="score-draw">Draw: <span>0</span></div>
+            <div class="score-item" id="score-o">O: <span>0</span></div>
+        </div>
+        <div id="victory-banner" aria-live="polite"></div>
+    </header>
+
+    <main>
+        <div class="board-container">
+            <div class="grid" id="grid" role="grid" aria-label="Игровое поле Крестики-Нолики">
+                <!-- Cells generated by JS -->
+            </div>
+        </div>
+    </main>
+
+    <footer id="status-text" aria-live="polite">Время действовать...</footer>
+    <button id="btn-reset-scores" style="position: absolute; bottom: 10px; right: 10px; font-size: 0.7rem; opacity: 0.5; border:none; background:none; color:var(--text-color);">Reset Scores</button>
+
+    <!-- Quiz Dialog -->
+    <dialog id="quiz-dialog" aria-modal="true" aria-labelledby="quiz-title">
+        <h2 id="quiz-title">📚 English Quiz</h2>
+        <p style="text-align:center;font-size:0.9rem;margin:0 0 0.5rem 0;color:var(--primary-gold);">
+            Answer correctly to make your move!
+        </p>
+        <div class="question" id="quiz-question"></div>
+        <div class="options-grid" id="quiz-options"></div>
+        <div class="feedback" id="quiz-feedback" aria-live="polite"></div>
+    </dialog>
+
+    <!-- Settings Dialog -->
+    <dialog id="settings-dialog" aria-modal="true" aria-labelledby="settings-title">
+        <h2 id="settings-title">⚙️ Settings</h2>
+        <form method="dialog">
+            <div class="form-group">
+                <label for="theme-select">Theme</label>
+                <select id="theme-select">
+                    <option value="day">Morning Day</option>
+                    <option value="night">Night Routine</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Glyphs</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="glyphs" value="standard" checked> Standard X/O</label>
+                    <label><input type="radio" name="glyphs" value="roman"> ⚔️ Gladius/Laurel</label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Opponent</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="mode" value="pvp" checked> 2 Player</label>
+                    <label><input type="radio" name="mode" value="ai"> vs AI</label>
+                </div>
+            </div>
+            <div class="form-group" id="ai-difficulty-group" style="display:none;">
+                <label for="ai-level">AI Discipline</label>
+                <select id="ai-level">
+                    <option value="reckless">Reckless (Easy)</option>
+                    <option value="pragmatic">Pragmatic (Medium)</option>
+                    <option value="perfect">Perfect (Hard)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>First Move</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="first-move" value="X" checked> X (Player 1)</label>
+                    <label><input type="radio" name="first-move" value="O"> O (Player 2/AI)</label>
+                </div>
+            </div>
+            <div class="dialog-actions">
+                <button class="btn-primary" id="btn-save-settings">Save & Restart</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script>
+        /**
+         * TIC TAC TOE DAILY ROUTINE
+         * Educational game with Present Simple quiz
+         */
+        
+        // --- Quiz Questions Data (Present Simple) ---
+        const quizQuestions = [
+            ["I ___ up at 7 o'clock every day. ⏰", "wake up", "wakes up", "waking up", 1],
+            ["She ___ her teeth every morning. 🪥", "brush", "brushes", "brushing", 2],
+            ["He ___ breakfast at 8 o'clock. 🥣", "have", "has", "having", 2],
+            ["We ___ to school by bus. 🚌", "go", "goes", "going", 1],
+            ["My mom ___ coffee in the morning. ☕", "drink", "drinks", "drinking", 2],
+            ["They ___ homework in the evening. 📚", "do", "does", "doing", 1],
+            ["Tom ___ his room on Saturday. 🧹", "clean", "cleans", "cleaning", 2],
+            ["My sister ___ to music after dinner. 🎵", "listen", "listens", "listening", 2],
+            ["We ___ lunch at school. 🍱", "have", "has", "having", 1],
+            ["He ___ TV after school. 📺", "watch", "watches", "watching", 2],
+            ["I ___ my backpack before school. 🎒", "pack", "packs", "packing", 1],
+            ["Sarah ___ her bed every morning. 🛏️", "make", "makes", "making", 2],
+            ["The dog ___ in the garden. 🐕", "play", "plays", "playing", 2],
+            ["You ___ your homework every day. ✍️", "do", "does", "doing", 1],
+            ["My dad ___ to work by car. 🚗", "drive", "drives", "driving", 2],
+            ["We ___ dinner at 7 p.m. 🍽️", "eat", "eats", "eating", 1],
+            ["She ___ a shower in the morning. 🚿", "take", "takes", "taking", 2],
+            ["I ___ my friends after school. 🏫", "meet", "meets", "meeting", 1],
+            ["He ___ football on weekends. ⚽", "play", "plays", "playing", 2],
+            ["They ___ books before bed. 📖", "read", "reads", "reading", 1]
+        ];
+
+        // --- Game State ---
+        const state = {
+            board: Array(9).fill(null),
+            currentPlayer: 'X',
+            gameActive: false,
+            scores: { X: 0, O: 0, Draw: 0 },
+            settings: {
+                theme: 'day',
+                glyphs: 'standard',
+                mode: 'pvp',
+                aiLevel: 'pragmatic',
+                firstMove: 'X'
+            },
+            pendingMove: null,
+            quizAnswered: false
+        };
+
+        // --- DOM Elements ---
+        const gridEl = document.getElementById('grid');
+        const statusEl = document.getElementById('status-text');
+        const bannerEl = document.getElementById('victory-banner');
+        const quizDialog = document.getElementById('quiz-dialog');
+        const settingsDialog = document.getElementById('settings-dialog');
+        const quizQuestionEl = document.getElementById('quiz-question');
+        const quizOptionsEl = document.getElementById('quiz-options');
+        const quizFeedbackEl = document.getElementById('quiz-feedback');
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+
+        // --- SVG Glyphs ---
+        const glyphs = {
+            standard: { X: '❌', O: '⭕' },
+            roman: {
+                X: `<svg viewBox="0 0 100 100"><path d="M25,75 L75,25 M75,75 L25,25" stroke="currentColor" stroke-width="12" stroke-linecap="round"/></svg>`,
+                O: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="32" stroke="currentColor" stroke-width="10" fill="none"/><path d="M35,35 Q50,20 65,35 M35,65 Q50,80 65,65" stroke="currentColor" stroke-width="3" fill="none" opacity="0.6"/></svg>`
+            }
+        };
+
+        // --- Initialization ---
+        function init() {
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            renderBoard();
+            updateStatus(`Ход игрока ${state.settings.firstMove}`);
+            
+            document.getElementById('btn-new-round').addEventListener('click', startNewRound);
+            document.getElementById('btn-reset-scores').addEventListener('click', resetScores);
+            document.getElementById('btn-customize').addEventListener('click', () => settingsDialog.showModal());
+            document.getElementById('btn-save-settings').addEventListener('click', applySettings);
+            
+            document.querySelectorAll('input[name="mode"]').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    document.getElementById('ai-difficulty-group').style.display = 
+                        e.target.value === 'ai' ? 'block' : 'none';
+                });
+            });
+
+            quizDialog.addEventListener('click', (e) => {
+                const rect = quizDialog.getBoundingClientRect();
+                if (e.clientX < rect.left || e.clientX > rect.right || 
+                    e.clientY < rect.top || e.clientY > rect.bottom) {
+                    e.preventDefault();
+                }
+            });
+        }
+
+        // --- Board Rendering ---
+        function renderBoard() {
+            gridEl.innerHTML = '';
+            state.board.forEach((cell, index) => {
+                const btn = document.createElement('button');
+                btn.className = `cell ${cell ? 'taken' : ''} ${!state.gameActive ? 'locked' : ''}`;
+                btn.setAttribute('role', 'gridcell');
+                btn.setAttribute('aria-label', cell ? `Ячейка ${index + 1}, занята ${cell}` : `Ячейка ${index + 1}, свободно`);
+                btn.dataset.index = index;
+                
+                if (cell) {
+                    const content = getGlyphContent(cell);
+                    const color = cell === 'X' ? 'var(--accent-red)' : 'var(--primary-gold)';
+                    btn.innerHTML = `<div class="glyph" style="color:${color}">${content}</div>`;
+                }
+                
+                btn.addEventListener('click', () => handleCellClick(index));
+                btn.addEventListener('keydown', (e) => {
+                    if ((e.key === 'Enter' || e.key === ' ') && state.gameActive && !cell) {
+                        e.preventDefault();
+                        handleCellClick(index);
+                    }
+                });
+                gridEl.appendChild(btn);
+            });
+        }
+
+        function getGlyphContent(player) {
+            return state.settings.glyphs === 'roman' ? glyphs.roman[player] : glyphs.standard[player];
+        }
+
+        // --- Core Game Flow ---
+        function handleCellClick(index) {
+            if (!state.gameActive || state.board[index] || state.pendingMove !== null) return;
+            
+            document.querySelectorAll('.cell:not(.taken)').forEach(c => c.classList.add('locked'));
+            
+            state.pendingMove = index;
+            
+            // If it's AI, it plays instantly. If it's Human, show quiz.
+            if (state.settings.mode === 'ai' && state.currentPlayer !== state.settings.firstMove) {
+                // AI logic handles its own quiz simulation
+                setTimeout(aiMove, 600);
+            } else {
+                showQuiz();
+            }
+        }
+
+        function showQuiz() {
+            state.quizAnswered = false;
+            quizFeedbackEl.textContent = '';
+            quizFeedbackEl.className = 'feedback';
+            
+            let question;
+            do {
+                question = quizQuestions[Math.floor(Math.random() * quizQuestions.length)];
+            } while (quizQuestions.length > 1 && question === showQuiz.lastQuestion);
+            showQuiz.lastQuestion = question;
+            
+            quizQuestionEl.textContent = question[0];
+            quizOptionsEl.innerHTML = '';
+            
+            const options = [question[1], question[2], question[3]];
+            options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt;
+                btn.setAttribute('aria-label', `Вариант ${idx + 1}`);
+                btn.addEventListener('click', () => checkAnswer(idx + 1, question[4], btn));
+                quizOptionsEl.appendChild(btn);
+            });
+            
+            quizDialog.showModal();
+            setTimeout(() => quizOptionsEl.querySelector('.option-btn')?.focus(), 100);
+        }
+
+        function checkAnswer(selected, correct, btnElement) {
+            if (state.quizAnswered) return;
+            state.quizAnswered = true;
+            
+            document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+            
+            if (selected === correct) {
+                btnElement.classList.add('correct');
+                quizFeedbackEl.textContent = '✅ ПРАВИЛЬНО!';
+                quizFeedbackEl.classList.add('correct');
+                
+                setTimeout(() => {
+                    quizDialog.close();
+                    executePendingMove();
+                }, 1200);
+            } else {
+                btnElement.classList.add('wrong');
+                quizFeedbackEl.textContent = '❌ Давай попробуем еще разок';
+                quizFeedbackEl.classList.add('wrong');
+                
+                setTimeout(() => {
+                    document.querySelectorAll('.option-btn').forEach(btn => {
+                        btn.classList.remove('wrong', 'correct');
+                    });
+                    showQuiz();
+                }, 1500);
+            }
+        }
+
+        function executePendingMove() {
+            if (state.pendingMove === null) return;
+            
+            const index = state.pendingMove;
+            const player = state.currentPlayer;
+            
+            state.board[index] = player;
+            state.pendingMove = null;
+            
+            renderBoard();
+            
+            const winCombo = checkWin(state.board, player);
+            if (winCombo) {
+                endGame(player, winCombo);
+            } else if (state.board.every(c => c !== null)) {
+                endGame('Draw');
+            } else {
+                state.currentPlayer = player === 'X' ? 'O' : 'X';
+                updateStatus(`Ход игрока ${state.currentPlayer}`);
+                
+                if (state.settings.mode === 'ai' && state.currentPlayer !== state.settings.firstMove) {
+                    setTimeout(aiMove, 600);
+                }
+            }
+        }
+
+        // --- Win/Draw Logic ---
+        function checkWin(board, player) {
+            const wins = [
+                [0,1,2], [3,4,5], [6,7,8],
+                [0,3,6], [1,4,7], [2,5,8],
+                [0,4,8], [2,4,6]
+            ];
+            for (const combo of wins) {
+                if (combo.every(i => board[i] === player)) return combo;
+            }
+            return null;
+        }
+
+        function endGame(winner, winCombo = []) {
+            state.gameActive = false;
+            
+            if (winner === 'Draw') {
+                state.scores.Draw++;
+                updateStatus("Ничья! Битва завершена.");
+                document.getElementById('score-draw').querySelector('span').textContent = state.scores.Draw;
+            } else {
+                state.scores[winner]++;
+                document.getElementById(`score-${winner.toLowerCase()}`).querySelector('span').textContent = state.scores[winner];
+                
+                winCombo.forEach(idx => {
+                    gridEl.children[idx]?.classList.add('win-highlight');
+                });
+                
+                const winnerName = winner === 'X' ? "Игрок X" : 
+                    (state.settings.mode === 'ai' ? "Легион ИИ" : "Игрок O");
+                updateStatus(`🏆 ${winnerName} победил!`);
+                
+                bannerEl.innerHTML = `<span class="banner-text">${winnerName} Wins!</span>`;
+                bannerEl.classList.add('visible');
+                
+                if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    fireConfetti();
+                }
+            }
+        }
+
+        function startNewRound() {
+            state.board.fill(null);
+            state.gameActive = true;
+            state.currentPlayer = state.settings.firstMove;
+            state.pendingMove = null;
+            bannerEl.classList.remove('visible');
+            
+            document.querySelectorAll('.cell').forEach(c => c.classList.remove('locked', 'win-highlight'));
+            
+            renderBoard();
+            updateStatus(`Ход игрока ${state.currentPlayer}`);
+            
+            if (state.settings.mode === 'ai' && state.settings.firstMove !== 'X') {
+                setTimeout(aiMove, 800);
+            }
+        }
+
+        function resetScores() {
+            state.scores = { X: 0, O: 0, Draw: 0 };
+            document.querySelectorAll('.score-item span').forEach(el => el.textContent = '0');
+            startNewRound();
+        }
+
+        function updateStatus(msg) {
+            statusEl.textContent = msg;
+        }
+
+        // --- AI Logic ---
+        function aiMove() {
+            if (!state.gameActive || state.pendingMove !== null) return;
+            
+            let moveIndex;
+            const difficulty = state.settings.aiLevel;
+            const rand = Math.random();
+            
+            if (difficulty === 'reckless' && rand > 0.4) {
+                moveIndex = getRandomMove();
+            } else if (difficulty === 'pragmatic' && rand > 0.75) {
+                moveIndex = getRandomMove();
+            } else {
+                moveIndex = getBestMove();
+            }
+            
+            // AI simulates taking a quiz instantly
+            state.pendingMove = moveIndex;
+            setTimeout(() => {
+                // AI always gets it right to keep flow
+                quizDialog.close();
+                executePendingMove();
+            }, 400);
+        }
+
+        function getRandomMove() {
+            const available = state.board.map((v, i) => v === null ? i : null).filter(v => v !== null);
+            return available[Math.floor(Math.random() * available.length)];
+        }
+
+        function getBestMove() {
+            let bestScore = -Infinity;
+            let move;
+            const aiPlayer = state.currentPlayer;
+            
+            for (let i = 0; i < 9; i++) {
+                if (state.board[i] === null) {
+                    state.board[i] = aiPlayer;
+                    const score = minimax(state.board, 0, false, aiPlayer, aiPlayer === 'X' ? 'O' : 'X');
+                    state.board[i] = null;
+                    if (score > bestScore) {
+                        bestScore = score;
+                        move = i;
+                    }
+                }
+            }
+            return move;
+        }
+
+        function minimax(board, depth, isMaximizing, aiPlayer, humanPlayer) {
+            const result = checkWinState(board);
+            if (result === aiPlayer) return 10 - depth;
+            if (result === humanPlayer) return depth - 10;
+            if (result === 'tie') return 0;
+            
+            if (isMaximizing) {
+                let best = -Infinity;
+                for (let i = 0; i < 9; i++) {
+                    if (board[i] === null) {
+                        board[i] = aiPlayer;
+                        best = Math.max(best, minimax(board, depth + 1, false, aiPlayer, humanPlayer));
+                        board[i] = null;
+                    }
+                }
+                return best;
+            } else {
+                let best = Infinity;
+                for (let i = 0; i < 9; i++) {
+                    if (board[i] === null) {
+                        board[i] = humanPlayer;
+                        best = Math.min(best, minimax(board, depth + 1, true, aiPlayer, humanPlayer));
+                        board[i] = null;
+                    }
+                }
+                return best;
+            }
+        }
+
+        function checkWinState(board) {
+            const wins = [
+                [0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]
+            ];
+            for (const [a,b,c] of wins) {
+                if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                    return board[a];
+                }
+            }
+            return board.every(c => c !== null) ? 'tie' : null;
+        }
+
+        // --- Settings ---
+        function applySettings() {
+            state.settings.theme = document.getElementById('theme-select').value;
+            state.settings.glyphs = document.querySelector('input[name="glyphs"]:checked').value;
+            state.settings.mode = document.querySelector('input[name="mode"]:checked').value;
+            state.settings.aiLevel = document.getElementById('ai-level').value;
+            state.settings.firstMove = document.querySelector('input[name="first-move"]:checked').value;
+            
+            document.documentElement.setAttribute('data-theme', state.settings.theme);
+            startNewRound();
+        }
+
+        // --- Canvas Confetti ---
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        let particles = [];
+        function fireConfetti() {
+            particles = [];
+            const colors = ['#c5a059', '#8a1c1c', '#ffffff', '#d4cfc4'];
+            for (let i = 0; i < 120; i++) {
+                particles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    vx: (Math.random() - 0.5) * 12,
+                    vy: (Math.random() - 0.5) * 12 - 4,
+                    size: Math.random() * 7 + 3,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    life: 100,
+                    decay: Math.random() * 0.04 + 0.015
+                });
+            }
+            animateConfetti();
+        }
+
+        function animateConfetti() {
+            if (particles.length === 0) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                return;
+            }
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.15; 
+                p.life--;
+                p.size -= p.decay;
+                
+                if (p.life > 0 && p.size > 0.5) {
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    particles.splice(i--, 1);
+                }
+            }
+            requestAnimationFrame(animateConfetti);
+        }
+
+        // --- Accessibility: Keyboard Navigation ---
+        quizDialog.addEventListener('keydown', (e) => {
+            if (!quizDialog.open) return;
+            const options = Array.from(quizOptionsEl.querySelectorAll('.option-btn:not(:disabled)'));
+            const currentIndex = options.indexOf(document.activeElement);
+            
+            if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+                e.preventDefault();
+                options[(currentIndex + 1) % options.length]?.focus();
+            } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                e.preventDefault();
+                options[(currentIndex - 1 + options.length) % options.length]?.focus();
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+            }
+        });
+
+        init();
+    </script>
+</body>
+</html>
